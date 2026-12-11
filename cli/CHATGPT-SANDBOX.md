@@ -10,7 +10,10 @@ Owner rule 2026-12-12: only files under 100 MB are stored here.
 Use: `tar -C ~/opt -xzf cli/go/go1.23.2.linux-amd64.tar.gz && export PATH=~/opt/go/bin:$PATH`;
 `unzip -q cli/kotlin/kotlin-compiler-1.9.0.zip -d ~/opt && export PATH=~/opt/kotlinc/bin:$PATH`.
 
-Not stored (over 100 MB): Swift 6.2.1 toolchain (upstream tarball is several hundred MB).
+Swift 6.2.1 toolchain (Debian 12 build - Swift has no Debian 13 build; closest to the sandbox's trixie):
+`cli/swift/swift-6.2.1-RELEASE-debian12.tar.gz.part01` ... `.part11` (95 MB parts, owner rule 2026-12-12: split, don't skip),
+1,007,878,170 bytes, sha256 `d6405e4fb7f092cbb9973a892ce8410837b4335f67d95bf8607baef1f69939e4`.
+Rebuild: `cat swift-6.2.1-RELEASE-debian12.tar.gz.part?? > swift-6.2.1-RELEASE-debian12.tar.gz && sha256sum -c swift-6.2.1-RELEASE-debian12.tar.gz.parts.sha256`
 Elsewhere by type: Python 3.13 wheels -> public-toolbox-1 `wheelhouse/wheels/chatgpt-py313*`; Node 22 + global npm
 packages -> public-toolbox-2 `chatgpt-node22/`; Debian 13 packages (Java 21, Ruby 3.3, PHP 8.4, GCC 14, CMake,
 LibreOffice, Chromium, ...) -> public-toolbox-4 `debs/chatgpt-*-trixie/`; their RPM equivalents for Azure Linux 3.0 ->
