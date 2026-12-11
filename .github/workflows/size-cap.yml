@@ -1,0 +1,24 @@
+# 5 GB hard cap per public toolbox repo (owner rule 2026-12-12 02:18 IST): shows the size GitHub reports (history
+# included) on every push and once a day; yellow warning from 4 GB, red from 5 GB. Fetch workflows check the same
+# cap before pushing (fetch/commit_batches.sh -> fetch/size_cap.py).
+name: size-cap
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  size:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: fetch/size_cap.py
+          sparse-checkout-cone-mode: false
+      - name: Repository size vs the 5 GB cap
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 fetch/size_cap.py 0
