@@ -50,7 +50,9 @@ if ls "$dest"/*.zip >/dev/null 2>&1; then say "ecma-376: already present, skippe
   url=$(printf '%s' "$page" | grep -oE 'https://[^"'"'"' ]*ECMA-376-4[^"'"'"' ]*\.zip' | head -1)
   [ -z "$url" ] && url=https://ecma-international.org/wp-content/uploads/ECMA-376-4_5th_edition_december_2016.zip
   if curl -fsSL --retry 3 -o "$work/p4.zip" "$url"; then
-    inner=$(unzip -Z1 "$work/p4.zip" | grep -iE 'transitional.*\.zip$' | head -1)
+    inner=$(unzip -Z1 "$work/p4.zip" | grep -iE 'xmlschema.*transitional.*\.zip$' | head -1)
+    [ -z "$inner" ] && inner=$(unzip -Z1 "$work/p4.zip" | grep -iE 'transitional.*\.zip$' | grep -vi relaxng | head -1)
+    say "ecma-376: zip members: $(unzip -Z1 "$work/p4.zip" | tr '\n' ' ')"
     if [ -n "$inner" ]; then
       mkdir -p "$dest"; unzip -q -o -j "$work/p4.zip" "$inner" -d "$dest"
       f="$dest/$(basename "$inner")"

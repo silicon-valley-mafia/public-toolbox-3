@@ -15,7 +15,7 @@ fonts/<family>/OFL.txt    the licence; a family is SKIPPED unless its licence fi
 A family whose folder already has its licence file is skipped (no re-download, no
 churn); delete the folder to refetch it.
 """
-import io, json, os, pathlib, tarfile, urllib.request
+import io, json, os, pathlib, re, tarfile, urllib.request
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
@@ -99,10 +99,16 @@ def liberation():
         return
     rel = json.loads(get("https://api.github.com/repos/liberationfonts/liberation-fonts/releases/latest"))
     asset = next((a for a in rel["assets"] if a["name"].startswith("liberation-fonts-ttf-") and a["name"].endswith(".tar.gz")), None)
-    if not asset:
-        report.append(f"liberation: SKIPPED - no liberation-fonts-ttf-*.tar.gz asset in release {rel.get('tag_name')}")
-        return
-    tf = tarfile.open(fileobj=io.BytesIO(get(asset["browser_download_url"])))
+    if asset:
+        url = asset["browser_download_url"]
+    else:  # 2.1.x releases link the tarball from the release notes instead of attaching it
+        m = re.search(r"https://github\.com/[^\s)\]\"']*liberation-fonts-ttf-[\d.]+\.tar\.gz", rel.get("body") or "")
+        if not m:
+            report.append(f"liberation: SKIPPED - no liberation-fonts-ttf-*.tar.gz in release {rel.get('tag_name')}")
+            return
+        url = m.group(0)
+        asset = {"name": url.rsplit("/", 1)[-1]}
+    tf = tarfile.open(fileobj=io.BytesIO(get(url)))
     members = {pathlib.PurePosixPath(m.name).name: m for m in tf.getmembers() if m.isfile()}
     lic = tf.extractfile(members["LICENSE"]).read() if "LICENSE" in members else b""
     if licence_kind(lic.decode("utf-8", "replace")) != "OFL-1.1":
