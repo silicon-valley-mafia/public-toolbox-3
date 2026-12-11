@@ -1,0 +1,2 @@
+lucide 1.90.0 (npm lucide-static, ISC)
+2506 SVG files under icons/

@@ -1,0 +1,2 @@
+feather 4.29.2 (npm feather-icons, MIT)
+287 SVG files under dist/icons/

@@ -1,0 +1,2 @@
+phosphor 2.1.1 (npm @phosphor-icons/core, MIT)
+9072 SVG files under assets/
