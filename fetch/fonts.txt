@@ -1,0 +1,7 @@
+# Google Fonts folders to fetch (github.com/google/fonts, all SIL OFL 1.1).
+# Coach request 2026-12-11: deck body, code on slides, equations.
+ofl/notosans
+ofl/notosansmono
+ofl/jetbrainsmono
+ofl/stixtwotext
+ofl/stixtwomath

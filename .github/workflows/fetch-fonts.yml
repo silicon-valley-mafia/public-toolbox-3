@@ -1,0 +1,42 @@
+# Fetch the font families in fetch/fonts.txt, make static instances, render-test,
+# split big files into store/parts and commit. Public repo => free minutes.
+name: fetch-fonts
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["fetch/fonts.txt", "fetch/*fonts*.py", ".github/workflows/fetch-fonts.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: fetch-fonts
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip -q install fonttools matplotlib
+      - name: Fetch + static instances
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python fetch/fetch_fonts.py
+      - name: Render test
+        run: python fetch/smoke_fonts.py
+      - name: Size rule (every file < 100 MB)
+        run: python fetch/size_guard.py --fix fonts && python fetch/size_guard.py --check .
+      - name: Store parts for files over 950,000 bytes
+        run: python fetch/store_parts.py $(find fonts -type f \( -name "*.ttf" -o -name "*.otf" \) | sort)
+      - name: Commit
+        run: |
+          cat fetch-report.txt >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fonts store
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -q -m "fetch-fonts: $(grep -v '^#' fetch/fonts.txt | xargs -n1 basename | tr '\n' ' ')"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done; exit 1

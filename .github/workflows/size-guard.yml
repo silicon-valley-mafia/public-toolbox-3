@@ -1,0 +1,16 @@
+# public-toolbox rule: every file must be smaller than 100 MB (100,000,000 bytes).
+name: size-guard
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Every file < 100 MB
+        run: python3 fetch/size_guard.py --check .

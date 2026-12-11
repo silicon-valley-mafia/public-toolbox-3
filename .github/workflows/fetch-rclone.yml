@@ -1,0 +1,36 @@
+# rclone for Linux x86_64 (the claude.ai sandbox has it in /opt/rclone) into cli/rclone/, checksum checked
+# against rclone's published SHA256SUMS, smoke-tested, < 100 MB rule, committed.
+name: fetch-rclone
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/fetch-rclone.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: fetch-rclone
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download + verify
+        run: |
+          v=$(curl -fsSL https://downloads.rclone.org/version.txt | awk '{print $2}')
+          f=rclone-$v-linux-amd64.zip
+          mkdir -p cli/rclone && cd cli/rclone && rm -f rclone-*.zip
+          curl -fsSL --retry 3 -o "$f" "https://downloads.rclone.org/$v/$f"
+          curl -fsSL "https://downloads.rclone.org/$v/SHA256SUMS" | grep " $f\$" | tee SHA256SUMS | sha256sum -c -
+          unzip -q "$f" -d /tmp/rc && /tmp/rc/*/rclone version | head -1 | tee VERSION.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Size rule (every file < 100 MB)
+        run: python3 fetch/size_guard.py --check .
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A cli/rclone
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -q -m "fetch-rclone: $(cat cli/rclone/VERSION.txt)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done; exit 1
