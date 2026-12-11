@@ -1,0 +1,43 @@
+name: tree
+# Keeps tree.txt = the full file tree of this repo (owner rule 2026-12-12: every public-toolbox repo has one).
+# .github/tree.py reads the tree through the GitHub API (no file contents are downloaded, so it stays cheap for
+# GB-sized repos) and rewrites tree.txt only when a file or size changed. Runs on push, hourly (commits made by
+# other workflows with GITHUB_TOKEN do not start push workflows) and by hand.
+on:
+  push:
+    branches: [main]
+    paths-ignore: [tree.txt]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tree
+  cancel-in-progress: false
+jobs:
+  tree:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            tree.txt
+            .github/tree.py
+          sparse-checkout-cone-mode: false
+      - name: Build tree.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: python3 .github/tree.py
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tree.txt
+          git diff --cached --quiet && { echo "tree.txt unchanged"; exit 0; }
+          git commit -q -m "tree.txt: refresh"
+          for i in 1 2 3 4 5; do git pull -q --rebase -X theirs && git push -q && exit 0; git rebase --abort 2>/dev/null || true; sleep 15; done
+          exit 1
