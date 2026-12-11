@@ -1,0 +1,2 @@
+Source: https://ecma-international.org/wp-content/uploads/ECMA-376-4_5th_edition_december_2016.zip (inner file OfficeOpenXML-XMLSchema-Transitional.zip), fetched 2026-12-11
+sha256 d34187520749998af306faf1b730e568b0ca6d88ad24638a407c0a9bb4ca04fc  OfficeOpenXML-XMLSchema-Transitional.zip
