@@ -5,8 +5,8 @@
 
 Reads the repository size GitHub reports (the packed .git, so it INCLUDES history: deleted or replaced files still
 count) and adds BYTES_TO_ADD (what this run is about to push). >= 4 GB: warning. >= 5 GB: error, exit 1 - nothing
-may be pushed; make room first: start a fresh history (latest files only, new branch swapped in as main) or remove
-sets. If GitHub cannot be asked (rate limit, no network) it warns and exits 0 so a fetch is never lost for that.
+may be pushed; new sets go to an OVERFLOW repo of the same type (public-toolbox-<N>b, <N>c ...; owner rule
+2026-12-12 02:31 IST), listed in public-toolbox-index. If GitHub cannot be asked (rate limit, no network) it warns and exits 0 so a fetch is never lost for that.
 Needs only python3 (no curl): works in the Azure Linux / Fedora / Debian fetch containers.
 """
 import json, os, sys, urllib.request
@@ -39,11 +39,11 @@ def main():
         with open(out, "a") as f:
             f.write("Repository size: " + line + "\n\n")
     if total >= CAP:
-        print("::error::5 GB cap: " + line + ". Nothing pushed. Make room first: fresh history (latest files only) "
-              "or remove sets - see the toolbox README.")
+        print("::error::5 GB cap: " + line + ". Nothing pushed. Put new sets in the overflow repo of this type "
+              "(public-toolbox-<N>b ...) - see the public-toolbox-index README.")
         return 1
     if total >= WARN:
-        print("::warning::over 4 GB: " + line + ". Plan a fresh history before the 5 GB cap.")
+        print("::warning::over 4 GB: " + line + ". Plan the overflow repo (public-toolbox-<N>b) before the 5 GB cap.")
     else:
         print("size ok: " + line)
     return 0
