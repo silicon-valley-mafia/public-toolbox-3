@@ -1,0 +1,35 @@
+# Icon sets (Lucide, Tabler, Feather, Phosphor: one .tar.xz of SVGs each + licence) and the ECMA-376
+# Part 4 Transitional schema zip. Licences checked in fetch/fetch_doc_assets.sh. Whole files, no store/parts.
+name: fetch-doc-assets
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["fetch/fetch_doc_assets.sh", "fetch/NOTICE-ECMA.txt", ".github/workflows/fetch-doc-assets.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: fetch-doc-assets
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Fetch + licence check
+        run: bash fetch/fetch_doc_assets.sh
+      - name: Size rule (every file < 100 MB)
+        run: python3 fetch/size_guard.py --check .
+      - name: Commit
+        run: |
+          cat fetch-report.txt >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add icons schemas 2>/dev/null || git add icons
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -q -m "fetch-doc-assets: $(git diff --cached --name-only | cut -d/ -f1-2 | sort -u | tr '\n' ' ')"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done; exit 1

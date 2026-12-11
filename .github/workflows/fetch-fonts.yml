@@ -1,5 +1,6 @@
-# Fetch the font families in fetch/fonts.txt, make static instances, render-test,
-# split big files into store/parts and commit. Public repo => free minutes.
+# Fetch the font families in fetch/fonts.txt (licence checked per family), make static instances,
+# render-test and commit whole files (no store/parts for new fonts since 2026-12-11: read_file_padded
+# reads files up to 100 MB). Public repo => free minutes.
 name: fetch-fonts
 on:
   workflow_dispatch:
@@ -21,7 +22,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip -q install fonttools matplotlib
-      - name: Fetch + static instances
+      - name: Fetch + licence check + static instances
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python fetch/fetch_fonts.py
@@ -29,14 +30,12 @@ jobs:
         run: python fetch/smoke_fonts.py
       - name: Size rule (every file < 100 MB)
         run: python fetch/size_guard.py --fix fonts && python fetch/size_guard.py --check .
-      - name: Store parts for files over 950,000 bytes
-        run: python fetch/store_parts.py $(find fonts -type f \( -name "*.ttf" -o -name "*.otf" \) | sort)
       - name: Commit
         run: |
           cat fetch-report.txt >> "$GITHUB_STEP_SUMMARY"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add fonts store
+          git add fonts
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
-          git commit -q -m "fetch-fonts: $(grep -v '^#' fetch/fonts.txt | xargs -n1 basename | tr '\n' ' ')"
+          git commit -q -m "fetch-fonts: $(git diff --cached --name-only | cut -d/ -f2 | sort -u | tr '\n' ' ')"
           for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done; exit 1

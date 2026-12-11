@@ -1,7 +1,20 @@
-# Google Fonts folders to fetch (github.com/google/fonts, all SIL OFL 1.1).
+# Font families to fetch (fetch/fetch_fonts.py). ofl/<name> = github.com/google/fonts folder;
+# "liberation" = Liberation Sans/Serif/Mono release. Only SIL OFL 1.1 / Apache-2.0 (checked per family).
 # Coach request 2026-12-11: deck body, code on slides, equations.
 ofl/notosans
 ofl/notosansmono
 ofl/jetbrainsmono
 ofl/stixtwotext
 ofl/stixtwomath
+# Coach request 2026-12-11 (RFAST doc/PPTX render stack R-20..R-31)
+ofl/carlito          # metric-compatible Calibri replacement
+liberation           # metric-compatible Arial / Times New Roman / Courier New
+ofl/inter
+ofl/montserrat
+ofl/poppins
+ofl/roboto
+ofl/opensans
+ofl/spacegrotesk
+ofl/playfairdisplay
+ofl/notoserif
+ofl/notocoloremoji
