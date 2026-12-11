@@ -13,4 +13,10 @@ Use: `tar -C ~/opt -xzf cli/go/go1.23.2.linux-amd64.tar.gz && export PATH=~/opt/
 Not stored (over 100 MB): Swift 6.2.1 toolchain (upstream tarball is several hundred MB).
 Elsewhere by type: Python 3.13 wheels -> public-toolbox-1 `wheelhouse/wheels/chatgpt-py313*`; Node 22 + global npm
 packages -> public-toolbox-2 `chatgpt-node22/`; Debian 13 packages (Java 21, Ruby 3.3, PHP 8.4, GCC 14, CMake,
-LibreOffice, Chromium, ...) -> public-toolbox-4 `debs/chatgpt-*-trixie/`.
+LibreOffice, Chromium, ...) -> public-toolbox-4 `debs/chatgpt-*-trixie/`; their RPM equivalents for Azure Linux 3.0 ->
+public-toolbox-5 `rpms/{azl3,f39}/chatgpt-*/`.
+
+Status 2026-12-12: Python 497 of 507 wheels (skipped >= 100 MB: torch 188,942,509 B, vtk 146,027,814 B,
+xgboost 115,926,894 B, nvidia-nccl-cu12 300,164,158 B; not on PyPI / no portable wheel: artifact_tool_v2,
+caas_jupyter_tools, pycairo, pygraphviz, pyswisseph, thrift); Node 20/20 load; Debian 13 sets smoke 20/20 PASS,
+nothing over 100 MB.
